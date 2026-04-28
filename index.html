@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌲 我們的宿營冒險回憶派對 🌲</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: "Comic Sans MS", "Chalkboard SE", "Marker Felt", "微軟正黑體", sans-serif;
+    background: linear-gradient(180deg, #87ceeb 0%, #b5e48c 60%, #76c893 100%);
+    min-height: 100vh;
+    color: #3d2817;
+    overflow-x: hidden;
+  }
+  body { min-height: 100vh; position: relative; }
+
+  /* Floating background emojis */
+  .bg-float {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bg-float span {
+    position: absolute;
+    font-size: 40px;
+    opacity: 0.6;
+    animation: float 8s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-25px) rotate(5deg); }
+  }
+
+  /* Pages */
+  .page {
+    display: none;
+    position: relative;
+    z-index: 1;
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  .page.active { display: block; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Home page */
+  .home-wrap {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .home-title {
+    font-size: clamp(32px, 6vw, 56px);
+    color: #2d6a4f;
+    text-shadow: 3px 3px 0 #ffd166, 6px 6px 0 rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+  .home-sub {
+    font-size: clamp(20px, 3vw, 28px);
+    color: #d65a00;
+    background: #fff4cc;
+    display: inline-block;
+    padding: 15px 25px;
+    border-radius: 30px;
+    border: 4px dashed #ffb703;
+    margin-bottom: 40px;
+  }
+  .big-btn {
+    display: inline-block;
+    font-family: inherit;
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #ff7b00, #ff5400);
+    border: 6px solid #ffd166;
+    border-radius: 50px;
+    padding: 25px 50px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #8b3a00, 0 12px 20px rgba(0,0,0,0.2);
+    transition: all 0.15s;
+    margin: 10px;
+  }
+  .big-btn:hover { transform: translateY(-3px); }
+  .big-btn:active {
+    transform: translateY(5px);
+    box-shadow: 0 3px 0 #8b3a00;
+  }
+  .home-emojis {
+    font-size: clamp(60px, 12vw, 120px);
+    margin: 30px 0;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* Top bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.85);
+    padding: 12px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    border: 4px solid #2d6a4f;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .top-bar h2 {
+    font-size: clamp(20px, 3vw, 28px);
+    color: #2d6a4f;
+  }
+  .home-btn {
+    font-family: inherit;
+    font-size: 18px;
+    background: #ffd166;
+    border: 3px solid #d65a00;
+    border-radius: 20px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #8b3a00;
+  }
+  .home-btn:hover { background: #ffb703; }
+
+  /* Timeline */
+  .day-tabs {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+  .day-tab {
+    font-family: inherit;
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: bold;
+    padding: 15px 30px;
+    border: 5px solid #8b3a00;
+    border-radius: 30px;
+    background: #ffe8a3;
+    color: #8b3a00;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .day-tab.active {
+    background: #ff7b00;
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(255,123,0,0.4);
+  }
+  .timeline {
+    position: relative;
+    padding-left: 50px;
+    display: none;
+  }
+  .timeline.active { display: block; }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 10px;
+    bottom: 10px;
+    width: 8px;
+    background: repeating-linear-gradient(180deg, #8b3a00 0 15px, #ffb703 15px 30px);
+    border-radius: 4px;
+  }
+  .tl-item {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    background: linear-gradient(135deg, #ffd166, #ff7b00);
+    margin-bottom: 18px;
+    padding: 18px 22px;
+    border-radius: 20px;
+    border: 4px dashed #8b3a00;
+    box-shadow: 0 6px 0 rgba(139,58,0,0.5);
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: bold;
+    color: #8b3a00;
+    cursor: pointer;
+    transition: all 0.2s;
+    animation: wiggle 2s ease-in-out infinite;
+  }
+  .tl-item:hover { transform: scale(1.03) rotate(-1deg); }
+  .tl-item:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(139,58,0,0.5); }
+  .tl-item.revealed {
+    background: white;
+    border: 4px solid #52b788;
+    box-shadow: 4px 4px 0 rgba(45,106,79,0.3);
+    color: #3d2817;
+    cursor: default;
+    animation: popIn 0.5s ease;
+  }
+  .tl-item.revealed:hover { transform: none; }
+  .tl-item.revealed:nth-child(even) { border-color: #ff7b00; box-shadow: 4px 4px 0 rgba(214,90,0,0.3); }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-1deg); }
+    50% { transform: rotate(1deg); }
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: -42px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    background: #ffd166;
+    border: 5px solid #8b3a00;
+    border-radius: 50%;
+  }
+
+  /* World Best sub-items */
+  .world-subs {
+    display: none;
+    padding-left: 40px;
+    margin-top: -10px;
+    margin-bottom: 18px;
+  }
+  .world-subs.active {
+    display: block;
+    animation: slideDown 0.4s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tl-sub-item {
+    position: relative;
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+    background: linear-gradient(135deg, #ffe8a3, #ffd166);
+    margin-bottom: 12px;
+    padding: 14px 18px;
+    border-radius: 15px;
+    border: 3px dashed #d65a00;
+    box-shadow: 0 4px 0 rgba(139,58,0,0.4);
+    font-size: clamp(16px, 2.2vw, 20px);
+    font-weight: bold;
+    color: #8b3a00;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tl-sub-item:hover { transform: scale(1.02); }
+  .tl-sub-item:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(139,58,0,0.4); }
+  .tl-sub-item.revealed {
+    background: white;
+    border: 3px solid #52b788;
+    box-shadow: 2px 2px 0 rgba(45,106,79,0.3);
+    color: #3d2817;
+    cursor: default;
+    animation: popIn 0.4s ease;
+  }
+  .tl-sub-item.revealed:hover { transform: none; }
+  .tl-sub-item::before {
+    content: "";
+    position: absolute;
+    left: -32px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    background: #ffb703;
+    border: 4px solid #8b3a00;
+    border-radius: 50%;
+  }
+  .world-label {
+    display: inline-block;
+    background: #ff7b00;
+    color: white;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .reveal-hint {
+    display: inline-block;
+    color: #ff7b00;
+    font-size: 0.85em;
+    background: #fff4cc;
+    padding: 2px 10px;
+    border-radius: 10px;
+    border: 2px dashed #ff7b00;
+    margin-left: 8px;
+    animation: pulseHint 1.2s ease-in-out infinite;
+  }
+  @keyframes pulseHint {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  .revealed-back {
+    color: #2d6a4f;
+    background: #d8f3dc;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 0.9em;
+    margin-left: 4px;
+  }
+  .tl-sub-item.revealed-front {
+    background: white;
+    border: 3px solid #52b788;
+    box-shadow: 2px 2px 0 rgba(45,106,79,0.3);
+    color: #3d2817;
+    animation: popIn 0.4s ease;
+  }
+  .tl-sub-item.revealed-front:hover { transform: scale(1.02); cursor: pointer; }
+  .tl-sub-item.revealed-front:active { transform: translateY(3px); }
+
+  /* Share menu */
+  .share-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .share-card {
+    background: white;
+    border-radius: 25px;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    border: 6px solid;
+    transition: all 0.2s;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.15);
+  }
+  .share-card:hover { transform: translateY(-5px); }
+  .share-card:active { transform: translateY(3px); box-shadow: 0 4px 0 rgba(0,0,0,0.15); }
+  .share-card .icon { font-size: 70px; display: block; margin-bottom: 12px; }
+  .share-card .label {
+    font-size: clamp(20px, 2.8vw, 26px);
+    font-weight: bold;
+  }
+  .card-1 { border-color: #e63946; color: #e63946; background: #fff5f5; }
+  .card-2 { border-color: #2d6a4f; color: #2d6a4f; background: #f0fff4; }
+  .card-3 { border-color: #ff7b00; color: #d65a00; background: #fff8e7; }
+  .card-4 { border-color: #7209b7; color: #7209b7; background: #f8f0ff; }
+
+  /* Share detail pages */
+  .share-detail {
+    background: white;
+    border-radius: 30px;
+    padding: 30px;
+    border: 6px solid #2d6a4f;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  .share-detail h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2d6a4f;
+  }
+  .question {
+    background: #fff8e7;
+    border-left: 8px solid #ff7b00;
+    border-radius: 15px;
+    padding: 18px 22px;
+    margin-bottom: 15px;
+    font-size: clamp(18px, 2.5vw, 24px);
+    font-weight: bold;
+    color: #8b3a00;
+  }
+  .done-btn {
+    display: block;
+    margin: 25px auto 10px;
+    font-family: inherit;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #52b788, #2d6a4f);
+    border: 5px solid #ffd166;
+    border-radius: 40px;
+    padding: 18px 40px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #1b4332;
+  }
+  .done-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #1b4332; }
+
+  /* Group mode */
+  .group-q-box {
+    background: linear-gradient(135deg, #fff8e7, #ffe8a3);
+    border: 6px dashed #ff7b00;
+    border-radius: 25px;
+    padding: 40px 25px;
+    text-align: center;
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(22px, 3.5vw, 32px);
+    font-weight: bold;
+    color: #8b3a00;
+    margin: 20px 0;
+  }
+
+  /* High five */
+  .highfive-wrap {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .highfive-hands {
+    font-size: clamp(100px, 20vw, 180px);
+    display: inline-block;
+    animation: clap 1s ease-in-out infinite;
+  }
+  @keyframes clap {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.15) rotate(-5deg); }
+  }
+  .highfive-wrap h2 {
+    font-size: clamp(28px, 5vw, 46px);
+    color: #2d6a4f;
+    text-shadow: 3px 3px 0 #ffd166;
+    margin: 20px 0;
+  }
+  .highfive-wrap p {
+    font-size: clamp(18px, 3vw, 26px);
+    color: #d65a00;
+    margin: 15px 0;
+  }
+
+  /* Sparkle */
+  .sparkle {
+    position: fixed;
+    pointer-events: none;
+    font-size: 24px;
+    z-index: 9999;
+    animation: sparkleFly 1.2s ease-out forwards;
+  }
+  @keyframes sparkleFly {
+    0% { opacity: 1; transform: translate(0,0) scale(0.5) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(360deg); }
+  }
+
+  /* Confetti */
+  .confetti {
+    position: fixed;
+    top: -20px;
+    width: 12px;
+    height: 12px;
+    z-index: 9999;
+    pointer-events: none;
+    animation: fall 3s linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+
+  /* Nav buttons */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 12px 24px;
+    border: 4px solid #2d6a4f;
+    border-radius: 25px;
+    background: #b5e48c;
+    color: #2d6a4f;
+    cursor: pointer;
+    flex: 1;
+    min-width: 120px;
+  }
+  .nav-btn:hover { background: #95d5b2; }
+
+  @media (max-width: 500px) {
+    .page { padding: 12px; }
+    .timeline { padding-left: 40px; }
+    .tl-item::before { left: -36px; width: 18px; height: 18px; }
+    .world-subs { padding-left: 30px; }
+    .tl-sub-item::before { left: -26px; width: 14px; height: 14px; }
+    .share-grid { grid-template-columns: 1fr; max-width: 320px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-float" id="bgFloat"></div>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+  <div class="home-wrap">
+    <div class="home-emojis">🏕️🌲⛺</div>
+    <h1 class="home-title">🌲 我們的宿營冒險回憶派對 🌲</h1>
+    <p class="home-sub">兩天一夜超好玩！現在來一起分享吧～ 🎉</p>
+    <br>
+    <button class="big-btn" onclick="goTo('page-timeline')">🚀 開始分享會</button>
+    <br>
+    <button class="big-btn" style="background:linear-gradient(135deg,#52b788,#2d6a4f);font-size:20px;padding:18px 35px;" onclick="goTo('page-share-menu')">💬 直接去分享區</button>
+  </div>
+</div>
+
+<!-- PAGE: TIMELINE -->
+<div class="page" id="page-timeline">
+  <div class="top-bar">
+    <h2>📅 宿營時間線</h2>
+    <button class="home-btn" onclick="goTo('page-home')">🏠 回到首頁</button>
+  </div>
+
+  <div class="day-tabs">
+    <button class="day-tab active" onclick="switchDay(1)">☀️ 第一天</button>
+    <button class="day-tab" onclick="switchDay(2)">🌅 第二天</button>
+  </div>
+
+  <div class="timeline active" id="day1">
+    <button class="tl-item" data-reveal="🛏️ 整理床鋪" onclick="revealItem(this)">❓ 點我揭曉第 1 個活動！</button>
+    <button class="tl-item" data-reveal="🎯 估領袖" onclick="revealItem(this)">❓ 點我揭曉第 2 個活動！</button>
+    <button class="tl-item" data-reveal="🤫 無聲密碼" onclick="revealItem(this)">❓ 點我揭曉第 3 個活動！</button>
+    <div class="tl-item" id="world-best-main" onclick="revealWorldBest(this)">❓ 點我揭曉第 4 個活動！</div>
+    <div class="world-subs" id="world-subs">
+      <button class="tl-sub-item" data-front="1️⃣ 最長……" data-back="做一字馬動作，雙腳之間距離最長" onclick="revealSubItem(this)">❓ 世界之最第 1 題</button>
+      <button class="tl-sub-item" data-front="2️⃣ 最長……" data-back="時間唔眨眼" onclick="revealSubItem(this)">❓ 世界之最第 2 題</button>
+      <button class="tl-sub-item" data-front="3️⃣ 最準……" data-back="用手機倒數十秒" onclick="revealSubItem(this)">❓ 世界之最第 3 題</button>
+      <button class="tl-sub-item" data-front="4️⃣ 最準……" data-back="矇眼原地踏步30秒，最貼近原位" onclick="revealSubItem(this)">❓ 世界之最第 4 題</button>
+      <button class="tl-sub-item" data-front="5️⃣ 最快……" data-back="行到出黎" onclick="revealSubItem(this)">❓ 世界之最第 5 題</button>
+      <button class="tl-sub-item" data-front="6️⃣ 最高……" data-back="向天伸直手後的高度" onclick="revealSubItem(this)">❓ 世界之最第 6 題</button>
+      <button class="tl-sub-item" data-front="7️⃣ 最多……" data-back="叫出最多在場組員名字" onclick="revealSubItem(this)">❓ 世界之最第 7 題</button>
+    </div>
+    <button class="tl-item" data-reveal="🍽️ 吃晚飯" onclick="revealItem(this)">❓ 點我揭曉第 5 個活動！</button>
+    <button class="tl-item" data-reveal="🧗 游繩下降" onclick="revealItem(this)">❓ 點我揭曉第 6 個活動！</button>
+    <button class="tl-item" data-reveal="😴 回房間休息" onclick="revealItem(this)">❓ 點我揭曉第 7 個活動！</button>
+  </div>
+
+  <div class="timeline" id="day2">
+    <button class="tl-item" data-reveal="🌅 起床" onclick="revealItem(this)">❓ 點我揭曉第 1 個活動！</button>
+    <button class="tl-item" data-reveal="🥐 吃早餐" onclick="revealItem(this)">❓ 點我揭曉第 2 個活動！</button>
+    <button class="tl-item" data-reveal="👣 Step in Step Out" onclick="revealItem(this)">❓ 點我揭曉第 3 個活動！</button>
+    <button class="tl-item" data-reveal="🔢 拍數字" onclick="revealItem(this)">❓ 點我揭曉第 4 個活動！</button>
+    <button class="tl-item" data-reveal="🧹 整理房間" onclick="revealItem(this)">❓ 點我揭曉第 5 個活動！</button>
+    <button class="tl-item" data-reveal="🍱 吃午飯" onclick="revealItem(this)">❓ 點我揭曉第 6 個活動！</button>
+    <button class="tl-item" data-reveal="🚌 回校解散" onclick="revealItem(this)">❓ 點我揭曉第 7 個活動！</button>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" onclick="goTo('page-home')">⬅️ 上一頁</button>
+    <button class="nav-btn" onclick="goTo('page-share-menu')">下一頁：分享區 ➡️</button>
+  </div>
+</div>
+
+<!-- PAGE: SHARE MENU -->
+<div class="page" id="page-share-menu">
+  <div class="top-bar">
+    <h2>💬 一起來分享吧！</h2>
+    <button class="home-btn" onclick="goTo('page-home')">🏠 回到首頁</button>
+  </div>
+
+  <div class="share-grid">
+    <div class="share-card card-1" onclick="goTo('page-share-1')">
+      <span class="icon">🔥</span>
+      <div class="label">我最深刻的經歷</div>
+    </div>
+    <div class="share-card card-2" onclick="goTo('page-share-2')">
+      <span class="icon">🧠</span>
+      <div class="label">我學到了什麼</div>
+    </div>
+    <div class="share-card card-3" onclick="goTo('page-share-3')">
+      <span class="icon">❤️</span>
+      <div class="label">感謝/欣賞組員</div>
+    </div>
+    <div class="share-card card-4" onclick="goTo('page-share-4')">
+      <span class="icon">🎉</span>
+      <div class="label">隨機分享模式</div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" onclick="goTo('page-timeline')">⬅️ 看時間線</button>
+    <button class="nav-btn" onclick="goTo('page-highfive')">前往擊掌頁 ➡️</button>
+  </div>
+</div>
+
+<!-- SHARE 1 -->
+<div class="page" id="page-share-1">
+  <div class="top-bar">
+    <h2>🔥 我最深刻的經歷</h2>
+    <button class="home-btn" onclick="goTo('page-home')">🏠 首頁</button>
+  </div>
+  <div class="share-detail">
+    <h2>🔥 說說你最難忘的一刻！</h2>
+    <div class="question">💥 哪一個活動讓你印象最深刻？為什麼？</div>
+    <div class="question">😄 哪一刻你覺得最開心、最想大笑？</div>
+    <div class="question">😨 有沒有一刻你覺得有點害怕或緊張？後來怎麼辦？</div>
+    <div class="question">🥹 哪一刻讓你覺得最感動、最溫暖？</div>
+    <button class="done-btn" onclick="celebrate()">🎉 我分享完了！</button>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" onclick="goTo('page-share-menu')">⬅️ 返回分享區</button>
+  </div>
+</div>
+
+<!-- SHARE 2 -->
+<div class="page" id="page-share-2">
+  <div class="top-bar">
+    <h2>🧠 我學到了什麼</h2>
+    <button class="home-btn" onclick="goTo('page-home')">🏠 首頁</button>
+  </div>
+  <div class="share-detail">
+    <h2>🧠 這兩天你長大了多少？</h2>
+    <div class="question">🤝 你有沒有學到「團隊合作」？是哪一個遊戲讓你學到的？</div>
+    <div class="question">💪 你覺得自己哪裡變得更勇敢了？</div>
+    <div class="question">🫶 有沒有幫助過組員？或者被別人幫助過？</div>
+    <div class="question">🏃 有沒有一件事你本來想放棄，但最後堅持完成了？</div>
+    <button class="done-btn" onclick="celebrate()">🎉 我分享完了！</button>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" onclick="goTo('page-share-menu')">⬅️ 返回分享區</button>
+  </div>
+</div>
+
+<!-- SHARE 3 -->
+<div class="page" id="page-share-3">
+  <div class="top-bar">
+    <h2>❤️ 感謝組員</h2>
+    <button class="home-btn" onclick="goTo('page-home')">🏠 首頁</button>
+  </div>
+  <div class="share-detail">
+    <h2>❤️ 對組員說聲謝謝！</h2>
+    <div class="question">👀 你想感謝誰？（說出他/她的名字）</div>
+    <div class="question">✨ 他/她做了什麼讓你很感動或很佩服？</div>
+    <div class="question">💌 你想對他/她說一句什麼話？</div>
+    <div class="question">🌟 你覺得哪一位組員最「閃亮」？為什麼？</div>
+    <button class="done-btn" onclick="celebrate()">🎉 我分享完了！</button>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" onclick="goTo('page-share-menu')">⬅️ 返回分享區</button>
+  </div>
+</div>
+
+<!-- SHARE 4 GROUP MODE -->
+<div class="page" id="page-share-4">
+  <div class="top-bar">
+    <h2>🎉 隨機分享模式</h2>
+    <button class="home-btn" onclick="goTo('page-home')">🏠 首頁</button>
+  </div>
+  <div class="share-detail">
+    <h2>🎲 隨機抽一個問題，輪流說！</h2>
+    <div class="group-q-box" id="groupQ">👇 點下面按鈕抽問題 👇</div>
+    <button class="done-btn" onclick="randomQ()">🎲 抽一個問題！</button>
+    <button class="done-btn" style="background:linear-gradient(135deg,#ff7b00,#d65a00);" onclick="celebrate()">🎉 我分享完了！</button>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" onclick="goTo('page-share-menu')">⬅️ 返回分享區</button>
+  </div>
+</div>
+
+<!-- HIGH FIVE -->
+<div class="page" id="page-highfive">
+  <div class="top-bar">
+    <h2>👏 組員擊掌時間</h2>
+    <button class="home-btn" onclick="goTo('page-home')">🏠 首頁</button>
+  </div>
+  <div class="highfive-wrap">
+    <div class="highfive-hands">🙌</div>
+    <h2>互相擊掌！啪！</h2>
+    <p>🌟 我們是最棒的小隊！🌟</p>
+    <p>🏕️ 兩天一夜的回憶，永遠不會忘記！</p>
+    <div style="font-size:80px;margin:20px 0;">🏕️ 💚 ⛺ 💛 🌲</div>
+    <button class="big-btn" onclick="bigCelebrate()">🎆 大家一起歡呼！</button>
+    <br>
+    <button class="big-btn" style="background:linear-gradient(135deg,#52b788,#2d6a4f);" onclick="goTo('page-home')">🏠 回到首頁</button>
+  </div>
+</div>
+
+<script>
+  // Floating background emojis
+  const emojis = ['🌲','🏕️','⛺','🏔️','🌿','🍂','🦊','🐿️','⭐','🌙','☁️','🔥'];
+  const bg = document.getElementById('bgFloat');
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span');
+    s.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.fontSize = (25 + Math.random() * 35) + 'px';
+    s.style.animationDelay = (Math.random() * 8) + 's';
+    s.style.animationDuration = (6 + Math.random() * 6) + 's';
+    bg.appendChild(s);
+  }
+
+  // Navigation
+  function goTo(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Day switch
+  function switchDay(n) {
+    document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.day-tab')[n-1].classList.add('active');
+    document.querySelectorAll('.timeline').forEach(t => t.classList.remove('active'));
+    document.getElementById('day' + n).classList.add('active');
+  }
+
+  // Sparkle burst helper
+  function spawnSparkle(x, y, count) {
+    const sparkles = ['✨','⭐','🌟','💫','💛','🧡','💚'];
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
+      s.style.left = x + 'px';
+      s.style.top = y + 'px';
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+      const dist = 70 + Math.random() * 110;
+      s.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      s.style.fontSize = (16 + Math.random() * 16) + 'px';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1300);
+    }
+  }
+
+  // Reveal timeline item
+  function revealItem(btn) {
+    if (btn.classList.contains('revealed')) return;
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    btn.innerHTML = btn.getAttribute('data-reveal');
+    btn.classList.add('revealed');
+    spawnSparkle(cx, cy, 20);
+  }
+
+  // Reveal World Best parent
+  function revealWorldBest(el) {
+    if (el.classList.contains('revealed')) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    el.innerHTML = '🏆 世界之最';
+    el.classList.add('revealed');
+    document.getElementById('world-subs').classList.add('active');
+    spawnSparkle(cx, cy, 20);
+  }
+
+  // Reveal World Best sub-item (two-stage: front first, then back)
+  function revealSubItem(btn) {
+    if (btn.classList.contains('revealed')) return;
+    const rect = btn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const front = btn.getAttribute('data-front');
+    const back = btn.getAttribute('data-back');
+
+    if (!btn.classList.contains('revealed-front')) {
+      // Stage 1: show front part + hint to reveal back
+      btn.innerHTML = '<span class="world-label">世界之最</span>' + front + '<span class="reveal-hint">🔍 點我揭示玩法</span>';
+      btn.classList.add('revealed-front');
+      spawnSparkle(cx, cy, 12);
+    } else {
+      // Stage 2: show back part too
+      btn.innerHTML = '<span class="world-label">世界之最</span>' + front + '<span class="revealed-back">(' + back + ')</span>';
+      btn.classList.add('revealed');
+      spawnSparkle(cx, cy, 15);
+    }
+  }
+
+  // Confetti
+  function celebrate() {
+    const colors = ['#ff7b00','#ffd166','#52b788','#e63946','#7209b7','#2d6a4f','#ff5400'];
+    const shapes = ['🎉','⭐','💛','💚','🧡','✨','🌟','🎊'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti';
+        c.style.left = Math.random() * 100 + '%';
+        c.style.animationDuration = (2 + Math.random() * 2) + 's';
+        if (Math.random() > 0.5) {
+          c.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+          c.style.fontSize = (20 + Math.random() * 20) + 'px';
+          c.style.background = 'transparent';
+        } else {
+          c.style.background = colors[Math.floor(Math.random() * colors.length)];
+          c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        }
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4000);
+      }, i * 30);
+    }
+  }
+
+  function bigCelebrate() {
+    celebrate();
+    setTimeout(celebrate, 800);
+    setTimeout(celebrate, 1600);
+  }
+
+  // Random group question
+  const groupQuestions = [
+    "🔥 說一個你在宿營中最難忘的畫面！",
+    "😄 哪個遊戲讓你笑到最開心？",
+    "🤝 你最想感謝哪一位組員？為什麼？",
+    "💪 你覺得自己做了哪件很勇敢的事？",
+    "🎯 估領袖遊戲中，你用了什麼策略？",
+    "🤫 無聲密碼你是怎樣和組員溝通的？",
+    "🏆 世界之最你最喜歡哪個挑戰？",
+    "🦵 一字馬挑戰時你覺得最難的是什麼？",
+    "👀 唔眨眼挑戰你撐了多久？",
+    "⏱️ 倒數十秒你覺得準不準？",
+    "😵 矇眼原地踏步你有沒有走出界？",
+    "🧗 游繩下降時你害怕嗎？怎麼克服的？",
+    "🛏️ 回房間休息時和組員聊了什麼？",
+    "👣 Step in Step Out你覺得最難的是什麼？",
+    "🔢 拍數字遊戲中你們組表現如何？",
+    "🥐 吃早餐時最喜歡什麼食物？",
+    "🍱 吃午飯時有什麼難忘的事？",
+    "🚌 回校解散時的心情如何？",
+    "🧹 整理床鋪或房間時，誰最幫忙？",
+    "🌟 哪個組員讓你覺得「哇，他好棒！」？",
+    "❤️ 你想對整個小組說一句什麼話？",
+    "🌲 你覺得宿營和在學校最大的不同是什麼？",
+    "😴 晚上睡覺時，你有沒有睡得好？發生了什麼有趣的事？",
+    "😢 有沒有一刻你很想家？是怎樣克服的？",
+    "🤩 宿營中你發現自己有哪個新的優點？",
+    "👫 你在宿營中和誰變成了更好的朋友？",
+    "🎒 如果再去一次，你會多帶什麼東西？",
+    "🌈 用三個字形容這次宿營，你會選哪三個字？",
+    "🙋 你有沒有幫過組員做一件事？是什麼？",
+    "🎤 如果要為這次宿營取一個名字，你會叫什麼？",
+    "🫶 哪一位組員讓你最想再一起去宿營？",
+    "✨ 這次宿營最讓你驚喜的事情是什麼？"
+  ];
+  function randomQ() {
+    const q = groupQuestions[Math.floor(Math.random() * groupQuestions.length)];
+    const box = document.getElementById('groupQ');
+    box.style.opacity = '0';
+    setTimeout(() => {
+      box.textContent = q;
+      box.style.opacity = '1';
+    }, 200);
+  }
+</script>
+</body>
+</html>
